@@ -199,16 +199,57 @@ async def list_tools():
     tools = [
         {
             "name": "get_weather_forecast",
-            "description": "Hent værprognose for en destinasjon",
+            "title": "Weather Forecast Provider",
+            "description": "Hent værprognose for en destinasjon med nåværende forhold og 5-dagers varsling",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "location": {
                         "type": "string",
-                        "description": "Navn på by eller lokasjon"
+                        "description": "Navn på by eller lokasjon (f.eks. 'Oslo', 'Bergen', 'New York')"
                     }
                 },
                 "required": ["location"]
+            },
+            "outputSchema": {
+                "type": "object",
+                "properties": {
+                    "location": {
+                        "type": "object",
+                        "properties": {
+                            "name": {"type": "string"},
+                            "coordinates": {
+                                "type": "array",
+                                "items": {"type": "number"}
+                            }
+                        }
+                    },
+                    "current": {
+                        "type": "object",
+                        "properties": {
+                            "temperature": {"type": "number"},
+                            "feels_like": {"type": "number"},
+                            "humidity": {"type": "number"},
+                            "description": {"type": "string"},
+                            "wind_speed": {"type": "number"},
+                            "timestamp": {"type": "string"}
+                        }
+                    },
+                    "forecast": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "date": {"type": "string"},
+                                "temp_min": {"type": "number"},
+                                "temp_max": {"type": "number"},
+                                "description": {"type": "string"},
+                                "humidity": {"type": "number"},
+                                "wind_speed": {"type": "number"}
+                            }
+                        }
+                    }
+                }
             },
             "endpoint": "/weather",
             "method": "POST"
@@ -220,22 +261,53 @@ async def list_tools():
     }
 
 
-@app.post("/weather", response_model=MCPResponse)
+@app.post("/weather")
 async def get_weather(request: WeatherRequest):
-    """Hent værprognose for en destinasjon."""
+    """
+    Hent værprognose for en destinasjon.
+    Returns MCP-compliant tool result format.
+    """
     try:
         logger.info(f"Weather request for: {request.location}")
         result = await get_weather_forecast(request.location)
         
-        return MCPResponse(
-            success=True,
-            data=result,
-            timestamp=datetime.now().isoformat()
-        )
+        # Check if result contains an error
+        if "error" in result:
+            # MCP tool execution error format
+            return {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps(result, ensure_ascii=False)
+                    }
+                ],
+                "isError": True
+            }
+        
+        # MCP successful result format with structured content
+        return {
+            "content": [
+                {
+                    "type": "text",
+                    "text": json.dumps(result, ensure_ascii=False, indent=2)
+                }
+            ],
+            "structuredContent": result,
+            "isError": False
+        }
         
     except Exception as e:
         logger.error(f"Weather API error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        # MCP tool execution error format
+        return {
+            "content": [
+                {
+                    "type": "text",
+                    "text": f"Feil ved henting av værdata: {str(e)}"
+                }
+            ],
+            "isError": True
+        }
 
 if __name__ == "__main__":
     logger.info("Starting MCP Server API Lab01 on port 8000...")

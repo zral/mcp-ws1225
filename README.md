@@ -35,27 +35,42 @@
 ```
 
 ### 1. MCP Server (`services/mcp-server/`)
-**HTTP API med dynamisk tools manifest** - Port 8000
-- `GET /tools` - MCP tools manifest (følger MCP spesifikasjon)
-- `POST /weather` - Værprognose for destinasjoner
-- `POST /ping` - Ping test verktøy
-- `GET /status` - Server status verktøy
+**MCP-compliant HTTP API** - Port 8000
+- `GET /tools` - MCP tools manifest (MCP spec 2025-06-18)
+- `POST /weather` - Værprognose (returnerer MCP result format)
 - `GET /health` - Helsesjekk
 
 **MCP Tools Manifest:**
-Serveren eksponerer tilgjengelige verktøy via `/tools` endepunkt i henhold til MCP spesifikasjonen, inkludert navn, beskrivelse, input schema og endpoint informasjon.
+Serveren følger [MCP spesifikasjonen](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) og eksponerer verktøy med:
+- `name`: Unikt verktøynavn
+- `title`: Human-readable visningsnavn
+- `description`: Funksjonalitetsbeskrivelse
+- `inputSchema`: JSON Schema for input validering
+- `outputSchema`: JSON Schema for output validering
+- `endpoint`: HTTP endpoint for verktøyet
+- `method`: HTTP metode (GET, POST, etc.)
+
+**MCP Result Format:**
+Alle verktøy returnerer MCP-compliant responses:
+```json
+{
+  "content": [{"type": "text", "text": "..."}],
+  "structuredContent": {...},
+  "isError": false
+}
+```
 
 **API som brukes:**
 - **OpenWeatherMap** for værdata
 - **Nominatim** (OpenStreetMap) for geocoding
 
 ### 2. Agent Service (`services/agent/`)
-**AI-orkestrering med dynamisk tools loading** - Port 8001
+**AI-orkestrering med MCP-compliant tool handling** - Port 8001
 - OpenAI GPT-4o mini for intelligent respons
 - Dynamisk lasting av verktøy fra MCP server ved oppstart
-- HTTP klient med intelligent endpoint mapping
+- MCP-compliant response parsing (content array, structuredContent, isError)
+- HTTP klient med endpoint mapping fra tools manifest
 - Persistent SQLite database for samtalehistorikk
-- Eksplisitt og konvensjonsbasert endpoint mapping
 - `POST /query` - Prosesser brukerforespørsler
 - `GET /health` - Helsesjekk med agent status
 
@@ -73,12 +88,13 @@ Serveren eksponerer tilgjengelige verktøy via `/tools` endepunkt i henhold til 
 ## Workshop Læringsmål
 
 Denne LAB01-versjonen er designet for å lære:
-- **MCP Protocol**: Implementering av Model Context Protocol med dynamisk tools discovery
-- **HTTP API**: REST API arkitektur med intelligent endpoint mapping
+- **MCP Protocol**: Implementering av Model Context Protocol (spec 2025-06-18)
+- **MCP Tools**: Verktøydefinisjon med inputSchema og outputSchema
+- **MCP Results**: Strukturerte responses med content array og structuredContent
 - **Tools Integration**: Dynamisk kobling av AI agent med MCP server verktøy
 - **OpenAI Function Calling**: Strukturert verktøybruk med dynamic tool loading
 - **Docker Deployment**: Containerisert mikroservice deployment
-- **MCP Spesifikasjon**: Følge MCP standarder for tools manifest og endpoint eksponering
+- **Error Handling**: MCP-compliant error responses med isError flag
 
 ## Kom i gang
 
@@ -121,11 +137,12 @@ MCP_SERVER_URL=http://mcp-server:8000
 
 ## Funksjoner (LAB01)
 
-### Dynamisk Tools Discovery
+### MCP-Compliant Tools Discovery
 - MCP server eksponerer tilgjengelige verktøy via `/tools` endpoint
 - Agent laster verktøy dynamisk ved oppstart
-- Intelligent mapping mellom verktøy og HTTP endpoints
-- Støtte for eksplisitt endpoint spesifikasjon og konvensjonsbasert fallback
+- Følger [MCP spesifikasjon 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
+- Tools returnerer strukturerte responses med `content`, `structuredContent` og `isError`
+- Støtte for inputSchema og outputSchema validering
 
 ### Værprognose
 - Detaljert værprognose for enhver destinasjon

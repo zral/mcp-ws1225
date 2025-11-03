@@ -5,7 +5,6 @@ paginate: true
 backgroundColor: #1e1e1e
 color: #ffffff
 header: '🤖 AI Agent Workshop - Model Context Protocol'
-footer: 'Lars Søraas | September 2025'
 style: |
   section {
     font-size: 24px;
@@ -48,7 +47,8 @@ style: |
 ## AI Agenter med Model Context Protocol (MCP)
 
 **Lars Søraas**  
-*15 Oktober 2025*
+Capgemini
+*7 November 2025*
 
 ---
 
@@ -96,7 +96,7 @@ style: |
 
 ---
 
-# MCP Fordeler
+# Fordeler med MCP
 
 ## For utviklere
 - 🔧 **Standardisert verktøy-grensesnitt**
@@ -114,6 +114,28 @@ style: |
 
 <!-- _class: lead -->
 # 🏗️ Oversikt arkitektur
+
+---
+
+# 📝 Workshop Implementasjon
+
+##### Forenklet HTTP/REST Transport - lære MCP prinsipper med kjent teknologi
+
+### Hva vi bruker:
+- ✅ **HTTP endpoints** (`GET /tools`, `POST /weather`)
+- ✅ **REST conventions** for enkle API-kall
+- ✅ **MCP-compliant format** for tools og responses
+
+### Hva MCP standard bruker:
+- 🔄 **JSON-RPC 2.0 protocol** (`tools/list`, `tools/call`)
+- 🔄 **Standardiserte metoder** og notifikasjoner
+- 🔄 **Multiple transports** (stdio, HTTP SSE, WebSocket)
+
+### Hvorfor denne tilnærmingen?
+- 📚 **Enklere å lære** - kjente HTTP/REST konsepter
+- 🛠️ **Enklere debugging** - curl, Postman, nettleser
+- ✅ **Følger MCP dataformat** - tools schema, response structure
+- 🎯 **Fokus på konsepter** - ikke protokoll-implementering
 
 ---
 
@@ -179,7 +201,7 @@ style: |
 # Utviklingsmiljø for workshop
 
 ## 1. Logg inn på din Github konto
-## 2. Lag en *fork* av https://github.com/zral/mcp-ws
+## 2. Lag en *fork* av https://github.com/larssoraas/mcp-ws0711
 ## 3. Kryss av **Copy the main branch only**
 ## 4. Velg **Code / Codespaces / Create Codespace on...**
 ## 5. Kopier **env.example** til **.env** i Codespace
@@ -223,32 +245,36 @@ agent/
 # MCP Server - Kodegjennomgang
 
 ```python
-# Tools endpoint - eksponerer tilgjengelige verktøy til agent
+# Tools endpoint - MCP spec 2025-06-18
 @app.get("/tools")
 async def list_tools():
     """List available tools according to MCP specification."""
-    tools = [
-        {
-            "name": "get_weather_forecast",
-            "description": "Hent værprognose for en destinasjon",
-            "inputSchema": {
-                "type": "object",
-                "properties": {
-                    "location": {"type": "string", "description": "Navn på by"}
-                },
-                "required": ["location"]
-            }
-        }
-    ]
+    tools = [{
+        "name": "get_weather_forecast",
+        "title": "Weather Forecast Provider",
+        "description": "Hent værprognose med 5-dagers varsling",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "location": {"type": "string", "description": "Navn på by"}
+            },
+            "required": ["location"]
+        },
+        "outputSchema": { /* JSON Schema for output validering */ },
+        "endpoint": "/weather",
+        "method": "POST"
+    }]
     return {"tools": tools}
 
-# Værverktøy implementasjon
+# MCP-compliant response format
 @app.post("/weather")
 async def get_weather(request: WeatherRequest):
-    """Hent værvarsel for en lokasjon."""
-    coords = await geocode_location(request.location)
-    weather_data = await fetch_weather_data(coords)
-    return {"success": True, "data": weather_data}
+    result = await get_weather_forecast(request.location)
+    return {
+        "content": [{"type": "text", "text": json.dumps(result)}],
+        "structuredContent": result,
+        "isError": False
+    }
 ```
 
 ---
@@ -275,25 +301,37 @@ async def load_tools_from_mcp_server(self):
             }
         }
         self.tools.append(openai_tool)
+        # Lagre endpoint mapping for senere bruk
+        if "endpoint" in tool:
+            self.tool_endpoints[tool["name"]] = {
+                "endpoint": tool["endpoint"],
+                "method": tool.get("method", "POST")
+            }
 ```
 
 ---
 
 # 🎯 MCP Arkitektur
 
-## Dynamisk Tools Discovery
-- **Agent henter tools automatisk** fra MCP server ved oppstart
-- **Ingen hardkoding** av verktøydefinisjon i agent-kode
-- **MCP standard** for tools exchange
+### MCP-Compliant Implementation
+- **Følger MCP spec 2025-06-18** for tools og responses
+- **Tools med inputSchema og outputSchema** for validering
+- **Strukturerte responses** med content[], structuredContent, isError
+- **Agent henter tools automatisk** ved oppstart
 
-## Enklere utvikling
+### MCP Response Format
+```json
+{
+  "content": [{"type": "text", "text": "..."}],
+  "structuredContent": { /* actual data */ },
+  "isError": false
+}
+```
+
+### Enklere utvikling
 - **Kun endre MCP server** for å legge til nye verktøy
-- **Agent restarter automatisk** med nye tools
-- **Løs kobling** mellom komponenter
-
-## Skalerbarhet
-- **Flere MCP servere** kan eksponere forskjellige verktøy
-- **Plugin arkitektur** for nye funksjonaliteter
+- **Agent håndterer MCP responses** automatisk
+- **Type-safe** med JSON Schema validering
 
 https://modelcontextprotocol.io/specification/2025-06-18/server/tools
 
@@ -308,14 +346,18 @@ if response_message.tool_calls:
         tool_name = tool_call.function.name
         tool_args = json.loads(tool_call.function.arguments)
         
-        # Kall MCP server
+        # Kall MCP server - håndterer MCP-compliant response
         tool_result = await self.call_mcp_tool(tool_name, tool_args)
+        
+        # Parse MCP response format
+        # result har: content[], structuredContent, isError
+        # Ekstraherer structuredContent eller content[0].text
         
         # Legg til resultat i samtalen
         messages.append({
             "role": "tool",
             "tool_call_id": tool_call.id,
-            "content": json.dumps(tool_result)
+            "content": tool_result  # JSON string fra structuredContent
         })
 ```
 
@@ -374,12 +416,14 @@ async def get_random_fact(request: FactRequest):
     
     import random
     fact = random.choice(facts.get(request.category, facts["general"]))
+    result = {"category": request.category, "fact": fact}
     
-    return MCPResponse(
-        success=True, 
-        data={"category": request.category, "fact": fact},
-        timestamp=datetime.now().isoformat()
-    )
+    # MCP-compliant response format
+    return {
+        "content": [{"type": "text", "text": json.dumps(result)}],
+        "structuredContent": result,
+        "isError": False
+    }
 ```
 
 ---
@@ -401,6 +445,7 @@ async def list_tools():
         },
         {
             "name": "get_random_fact",
+            "title": "Random Fact Provider",
             "description": "Få et tilfeldig interessant faktum",
             "inputSchema": {
                 "type": "object",
@@ -411,7 +456,16 @@ async def list_tools():
                         "default": "general"
                     }
                 }
-            }
+            },
+            "outputSchema": {
+                "type": "object",
+                "properties": {
+                    "category": {"type": "string"},
+                    "fact": {"type": "string"}
+                }
+            },
+            "endpoint": "/fact",
+            "method": "POST"
         }
     ]
     return {"tools": tools}
@@ -456,14 +510,13 @@ curl -X POST "http://localhost:8001/query" \
 
 ```python
 # I services/mcp-server/app.py
-
 import httpx
 
 class NewsRequest(BaseModel):
     topic: str
     language: str = "no"
 
-@app.post("/tools/get_news")
+@app.post("/news")
 async def get_news(request: NewsRequest):
     """Få nylige nyheter om et emne."""
     api_key = os.getenv("NEWS_API_KEY")
@@ -483,7 +536,13 @@ async def get_news(request: NewsRequest):
         for article in news_data.get("articles", [])[:3]
     ]
     
-    return {"success": True, "topic": request.topic, "articles": articles}
+    result = {"topic": request.topic, "articles": articles}
+    # MCP-compliant response
+    return {
+        "content": [{"type": "text", "text": json.dumps(result)}],
+        "structuredContent": result,
+        "isError": False
+    }
 ```
 
 ---
@@ -587,9 +646,9 @@ curl http://localhost:8001/health
 
 ---
 
-# Avanserte verktøy - vanlige mønstre
+# Avanserte funksjoner - vanlige mønstre
 
-## 1. **Verktøy med tilstand**
+## 1. **Tilstand og historikk**
 - Oppretthold kontekst mellom kall
 - Brukerpreferanser og historie
 - Sesjonshåndtering
@@ -640,18 +699,18 @@ def get_api_key(service: str) -> str:
 
 ## Skalerbarhet
 - **Lastbalansering** med flere agent instanser
-- **Database clustering** for samtale minne
+- **Database** for delt "minne"
 - **Caching** for ofte brukte verktøy-resultater
 
 ## Overvåkning
 - **Helsesjekk** og oppetid overvåkning
-- **Logging aggregering** (ELK stack)
-- **Metrics innsamling** (Prometheus/Grafana)
+- **Logging** ELK, Graylog, Splunk...
+- **Metrics** Prometheus,Grafana
 - **Feilsporing** (Sentry)
 
 ## Sikkerhet
 - **API rate limiting**
-- **Input sanitisering**
+- **Input valitering og vasking**
 - **HTTPS terminering**
 - **Håndtering av hemmeligheter**
 
@@ -663,11 +722,11 @@ def get_api_key(service: str) -> str:
 
 ### 🧠 **Minne**
 - Vektordatabaser for semantisk søk
-- Kunnskaps grafer for relasjoner
+- Kunnskapsgrafer for relasjoner
 - Langsiktig læring og tilpasning
 
 ### 🔗 **Integrasjon**
-- Webhook endepunkter for sanntid oppdateringer
+- Webhooks for sanntid oppdateringer
 - Meldingskøer for asynkron prosessering
 - Hendelsesdrevet arkitektur
 
@@ -684,7 +743,7 @@ def get_api_key(service: str) -> str:
 ---
 
 # Øvelse 1: Værforbedring
-**Vanskelighet: Nybegynner**
+**Grad: Nybegynner**
 
 Forbedre værverktøyet til å inkludere:
 - UV-indeks informasjon
@@ -696,7 +755,7 @@ Forbedre værverktøyet til å inkludere:
 ---
 
 # Øvelse 2: Kalkulatorverktøy
-**Vanskelighet: Nybegynner**
+**Grad: Nybegynner**
 
 Lag et kalkulator verktøy som kan:
 - Utføre grunnleggende matematiske operasjoner
@@ -714,7 +773,7 @@ async def calculate(request: CalculationRequest):
 ---
 
 # Øvelse 3: Minne-Aktivert Chat
-**Vanskelighet: Mellomnivå**
+**Grad: Mellomnivå**
 
 Utvid agenten til å huske:
 - Brukerpreferanser (favoritt byer, enheter)
@@ -728,7 +787,7 @@ Utvid agenten til å huske:
 ---
 
 # Øvelse 4: Orkestrering - Arbeidsflyt
-**Vanskelighet: Avansert**
+**Grad: Avansert**
 
 Lag en reiseplanlegging arbeidsflyt:
 1. Få vær for destinasjon
@@ -808,8 +867,8 @@ Lag en reiseplanlegging arbeidsflyt:
 ## Takk for deltakelsen!
 
 **Lars Søraas**  
-📧 lsoraas@gmail.com  
-🐙 github.com/zral  
+📧 lars.soraas@capgemini.com
+🐙 github.com/larssoraas
 
 ---
 

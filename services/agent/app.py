@@ -128,6 +128,7 @@ class MicroserviceAgent:
         """
         Kall MCP server via HTTP basert på endpoint info fra tools manifest.
         Bruker eksplisitt endpoint-mapping hvis tilgjengelig, ellers fallback til konvensjon.
+        Håndterer MCP-compliant response format med content array og isError flag.
         """
         try:
             logger.info(f"Kaller MCP server: {tool_name} med args: {arguments}")
@@ -163,10 +164,30 @@ class MicroserviceAgent:
             
             result = response.json()
             
-            if result.get("success"):
-                return json.dumps(result["data"], ensure_ascii=False)
-            else:
-                return json.dumps({"error": result.get("error", "Unknown error")})
+            # Handle MCP-compliant response format
+            # MCP spec: https://modelcontextprotocol.io/specification/2025-06-18/server/tools
+            is_error = result.get("isError", False)
+            
+            if is_error:
+                # Extract error message from content
+                error_text = ""
+                for content_item in result.get("content", []):
+                    if content_item.get("type") == "text":
+                        error_text = content_item.get("text", "")
+                        break
+                logger.error(f"MCP tool execution error: {error_text}")
+                return json.dumps({"error": error_text}, ensure_ascii=False)
+            
+            # Success case - prefer structuredContent if available
+            if "structuredContent" in result:
+                return json.dumps(result["structuredContent"], ensure_ascii=False)
+            
+            # Otherwise extract from content array
+            for content_item in result.get("content", []):
+                if content_item.get("type") == "text":
+                    return content_item.get("text", "{}")
+            
+            return "{}"
                 
         except Exception as e:
             logger.error(f"MCP tool call failed: {e}")
