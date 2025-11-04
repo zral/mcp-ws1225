@@ -83,7 +83,7 @@ ul, ol {
 <h2 id="ai-agenter-med-model-context-protocol-mcp">AI Agenter med Model Context Protocol (MCP)</h2>
 <p><strong>Lars Søraas</strong><br />
 Capgemini<br />
-<em>7 November 2025</em></p>
+<em>5 November 2025</em></p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="2" data-paginate="true" data-background-color="#1e1e1e" data-color="#ffffff" data-header="🤖 AI Agent Workshop - Model Context Protocol" data-theme="default" data-style="section {
   font-size: 24px;
@@ -1058,7 +1058,7 @@ ul, ol {
 <header><img class="emoji" draggable="false" alt="🤖" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f916.svg" data-marp-twemoji=""/> AI Agent Workshop - Model Context Protocol</header>
 <h1 id="utviklingsmilj%C3%B8-for-workshop">Utviklingsmiljø for workshop</h1>
 <h2 id="1-logg-inn-p%C3%A5-din-github-konto">1. Logg inn på din Github konto</h2>
-<h2 id="2-lag-en-fork-av-httpsgithubcomlarssoraasmcp-ws0711">2. Lag en <em>fork</em> av <a href="https://github.com/larssoraas/mcp-ws0711">https://github.com/larssoraas/mcp-ws0711</a></h2>
+<h2 id="2-lag-en-fork-av-httpsgithubcomlarssoraasmcp-ws0511">2. Lag en <em>fork</em> av <a href="https://github.com/larssoraas/mcp-ws0511">https://github.com/larssoraas/mcp-ws0511</a></h2>
 <h2 id="3-kryss-av-copy-the-main-branch-only">3. Kryss av <strong>Copy the main branch only</strong></h2>
 <h2 id="4-velg-code--codespaces--create-codespace-on">4. Velg <strong>Code / Codespaces / Create Codespace on...</strong></h2>
 <h2 id="5-kopier-envexample-til-env-i-codespace">5. Kopier <strong>env.example</strong> til <strong>.env</strong> i Codespace</h2>
@@ -1492,13 +1492,13 @@ ul, ol {
                 <span class="hljs-string">&quot;parameters&quot;</span>: tool[<span class="hljs-string">&quot;inputSchema&quot;</span>]
             }
         }
-        <span class="hljs-variable language_">self</span>.tools.append(openai_tool)
-        <span class="hljs-comment"># Lagre endpoint mapping for senere bruk</span>
-        <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;endpoint&quot;</span> <span class="hljs-keyword">in</span> tool:
-            <span class="hljs-variable language_">self</span>.tool_endpoints[tool[<span class="hljs-string">&quot;name&quot;</span>]] = {
-                <span class="hljs-string">&quot;endpoint&quot;</span>: tool[<span class="hljs-string">&quot;endpoint&quot;</span>],
-                <span class="hljs-string">&quot;method&quot;</span>: tool.get(<span class="hljs-string">&quot;method&quot;</span>, <span class="hljs-string">&quot;POST&quot;</span>)
-            }
+    <span class="hljs-variable language_">self</span>.tools.append(openai_tool)
+    <span class="hljs-comment"># Lagre endpoint mapping for senere bruk</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;endpoint&quot;</span> <span class="hljs-keyword">in</span> tool:
+        <span class="hljs-variable language_">self</span>.tool_endpoints[tool[<span class="hljs-string">&quot;name&quot;</span>]] = {
+            <span class="hljs-string">&quot;endpoint&quot;</span>: tool[<span class="hljs-string">&quot;endpoint&quot;</span>],
+            <span class="hljs-string">&quot;method&quot;</span>: tool.get(<span class="hljs-string">&quot;method&quot;</span>, <span class="hljs-string">&quot;POST&quot;</span>)
+        }
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-paginate="true" data-background-color="#1e1e1e" data-color="#ffffff" data-header="🤖 AI Agent Workshop - Model Context Protocol" data-theme="default" data-style="section {

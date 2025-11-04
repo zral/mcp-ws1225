@@ -48,7 +48,7 @@ style: |
 
 **Lars Søraas**  
 Capgemini
-*7 November 2025*
+*5 November 2025*
 
 ---
 
@@ -201,7 +201,7 @@ Capgemini
 # Utviklingsmiljø for workshop
 
 ## 1. Logg inn på din Github konto
-## 2. Lag en *fork* av https://github.com/larssoraas/mcp-ws0711
+## 2. Lag en *fork* av https://github.com/larssoraas/mcp-ws0511
 ## 3. Kryss av **Copy the main branch only**
 ## 4. Velg **Code / Codespaces / Create Codespace on...**
 ## 5. Kopier **env.example** til **.env** i Codespace
@@ -300,13 +300,13 @@ async def load_tools_from_mcp_server(self):
                 "parameters": tool["inputSchema"]
             }
         }
-        self.tools.append(openai_tool)
-        # Lagre endpoint mapping for senere bruk
-        if "endpoint" in tool:
-            self.tool_endpoints[tool["name"]] = {
-                "endpoint": tool["endpoint"],
-                "method": tool.get("method", "POST")
-            }
+    self.tools.append(openai_tool)
+    # Lagre endpoint mapping for senere bruk
+    if "endpoint" in tool:
+        self.tool_endpoints[tool["name"]] = {
+            "endpoint": tool["endpoint"],
+            "method": tool.get("method", "POST")
+        }
 ```
 
 ---
