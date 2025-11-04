@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 import uvicorn
+import random
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
@@ -45,6 +46,10 @@ http_client = httpx.AsyncClient()
 # Request/Response modeller
 class WeatherRequest(BaseModel):
     location: str
+
+
+class FactRequest(BaseModel):
+    category: str = "general"
 
 class MCPResponse(BaseModel):
     success: bool
@@ -309,6 +314,31 @@ async def get_weather(request: WeatherRequest):
             "isError": True
         }
 
-if __name__ == "__main__":
-    logger.info("Starting MCP Server API Lab01 on port 8000...")
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+
+@app.post("/fact")
+async def get_random_fact(request: FactRequest):
+    """Return a random fact in MCP-compliant format."""
+
+    facts = {
+        "general": [
+            "Honningbien produserer mat spist av mennesker.",
+            "Bananer er bær, men jordbær er ikke det.",
+        ],
+        "space": [
+            "En dag på Venus er lengre enn året sitt.",
+            "Saturn ville flyte i vann.",
+        ],
+    }
+
+    fact = random.choice(facts.get(request.category, facts["general"]))
+    result = {"category": request.category, "fact": fact}
+
+    return {
+        "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}],
+        "structuredContent": result,
+        "isError": False,
+    }
+
+# The MCP server should be run via Docker in this workshop setup.
+# Running the FastAPI app directly via `python`/`uvicorn` is discouraged
+# to ensure consistent environment and networking between services.
