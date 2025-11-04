@@ -120,24 +120,6 @@ docker-compose up -d
 docker-compose ps
 ```
 
-NOTE: For the workshop, the MCP server is intended to be run inside Docker
-containers only. Do not start the MCP server with `uvicorn` or `python` on
-the host machine — the Docker environment configures service hostnames and
-networking (e.g. `mcp-server:8000`) that the agent and web services rely on.
-
-Examples:
-
-```bash
-# Start all services (recommended)
-docker-compose up -d
-
-# Restart only MCP server
-docker-compose restart mcp-server
-
-# Follow MCP server logs
-docker-compose logs -f mcp-server
-```
-
 **Tilgang:**
 - **Hovedside**: http://localhost:8080
 - **Agent API**: http://localhost:8001  
