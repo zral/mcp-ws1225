@@ -1,25 +1,25 @@
-# MCP Travel Weather Server - LAB01
+# MCP Travel Weather Server - LAB02
 
 ## Dokumentasjon
 
-**[Workshop Guide](./WORKSHOP.md)** - Komplett workshop dokumentasjon  
-**[Presentasjon](./workshop-presentation.html)** - Norsk workshop presentasjon
+**[Workshop Guide](./doc/WORKSHOP.md)** - Komplett workshop dokumentasjon  
+**[Presentasjon](./doc/workshop-presentation.html)** - Norsk workshop presentasjon
 
 ### Workshop ressurser:
-- **[Workshop Guide](./WORKSHOP.md)** - Detaljert lab guide for workshop deltagere
-- **[Presentasjon](./workshop-presentation.html)** - Slide deck for workshop
-- **[PowerPoint](./workshop-presentation.pptx)** - PowerPoint versjon av presentasjon
+- **[Workshop Guide](./doc/WORKSHOP.md)** - Detaljert lab guide for workshop deltagere
+- **[Presentasjon](./doc/workshop-presentation.html)** - Slide deck for workshop
+- **[PowerPoint](./doc/workshop-presentation.pptx)** - PowerPoint versjon av presentasjon
 
 ## Oversikt
 
-**MCP Travel Weather Server** er en forenklet implementasjon for workshop LAB01. Dette er en **læringsorientert versjon** som demonstrerer Model Context Protocol (MCP) grunnleggende konsepter med fokus på værdata.
+**MCP Travel Weather Server** er en forenklet implementasjon for workshop LAB02. Dette er en **læringsorientert versjon** som demonstrerer Model Context Protocol (MCP) grunnleggende konsepter med fokus på værdata.
 
 **Arkitektur**: Systemet består av tre hovedkomponenter:
 - **Web Service**: Frontend brukergrensesnitt
 - **AI Agent**: OpenAI-basert agent som orkestrerer forespørsler
 - **MCP Server**: HTTP API med værfunksjonalitet
 
-## Workshop Arkitektur (LAB01)
+## Workshop Arkitektur (LAB02)
 
 ### Forenklet tjenestearkitektur
 ```
@@ -87,7 +87,7 @@ Alle verktøy returnerer MCP-compliant responses:
 
 ## Workshop Læringsmål
 
-Denne LAB01-versjonen er designet for å lære:
+Denne LAB02-versjonen er designet for å lære:
 - **MCP Protocol**: Implementering av Model Context Protocol (spec 2025-06-18)
 - **MCP Tools**: Verktøydefinisjon med inputSchema og outputSchema
 - **MCP Results**: Strukturerte responses med content array og structuredContent
@@ -127,7 +127,7 @@ docker-compose ps
 
 ### Miljøvariabler
 ```bash
-# Kreves for LAB01
+# Kreves for LAB02
 OPENAI_API_KEY=your_openai_api_key_here
 OPENWEATHER_API_KEY=your_openweather_api_key_here  
 
@@ -135,7 +135,7 @@ OPENWEATHER_API_KEY=your_openweather_api_key_here
 MCP_SERVER_URL=http://mcp-server:8000
 ```
 
-## Funksjoner (LAB01)
+## Funksjoner (LAB02)
 
 ### MCP-Compliant Tools Discovery
 - MCP server eksponerer tilgjengelige verktøy via `/tools` endpoint
@@ -167,7 +167,7 @@ MCP_SERVER_URL=http://mcp-server:8000
 
 ## MCP Arkitektur
 
-Workshop LAB01 demonstrerer MCP (Model Context Protocol) arkitektur med dynamisk tools discovery:
+Workshop LAB02 demonstrerer MCP (Model Context Protocol) arkitektur med dynamisk tools discovery:
 
 ```
 Web Service → AI Agent ←→ MCP Server → External APIs
@@ -277,7 +277,7 @@ docker-compose restart mcp-server
 docker-compose logs -f travel-agent
 ```
 
-## API Endpoints (LAB01)
+## API Endpoints (LAB02)
 
 ### MCP Tools Discovery
 - **GET /tools**: Hent MCP tools manifest med alle tilgjengelige verktøy
@@ -353,7 +353,7 @@ docker-compose logs -f
 
 ## Workshop Utvidelser
 
-LAB01 er designet for utvidelse. Deltagere kan legge til:
+LAB02 er designet for utvidelse. Deltagere kan legge til:
 
 ### Nye MCP verktøy
 1. Definer en ny HTTP endpoint i `services/mcp-server/app.py`
@@ -369,7 +369,7 @@ LAB01 er designet for utvidelse. Deltagere kan legge til:
 - **Transport**: Legg til public transport API
 - **Oversettelse**: Legg til språkoversettelse
 
-> **Se [WORKSHOP.md](./WORKSHOP.md) for detaljerte instruksjoner**
+> **Se [WORKSHOP.md](./doc/WORKSHOP.md) for detaljerte instruksjoner**
 
 ## Testing
 

@@ -60,13 +60,13 @@ class HealthResponse(BaseModel):
 @app.on_event("startup")
 async def startup_event():
     """Initialiser ved oppstart."""
-    logger.info("Starting MCP API Server Lab01...")
+    logger.info("Starting MCP API Server Lab02...")
 
 @app.on_event("shutdown")
 async def shutdown_event():
     """Cleanup ved nedstengning."""
     await http_client.aclose()
-    logger.info("MCP API Server Lab01 avsluttet")
+    logger.info("MCP API Server Lab02 avsluttet")
 
 async def geocode_location(location: str) -> Optional[Dict[str, float]]:
     """Geocode en lokasjon til koordinater."""
@@ -185,7 +185,7 @@ async def health_check():
     """Helse sjekk."""
     return HealthResponse(
         status="healthy",
-        service="MCP API Server Lab01",
+        service="MCP API Server Lab02",
         timestamp=datetime.now().isoformat()
     )
 
@@ -310,5 +310,5 @@ async def get_weather(request: WeatherRequest):
         }
 
 if __name__ == "__main__":
-    logger.info("Starting MCP Server API Lab01 on port 8000...")
+    logger.info("Starting MCP Server API Lab02 on port 8000...")
     uvicorn.run(app, host="0.0.0.0", port=8000)
