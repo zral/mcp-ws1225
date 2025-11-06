@@ -46,9 +46,7 @@ style: |
 # 🤖 AI Agent Workshop
 ## AI Agenter med Model Context Protocol (MCP)
 
-**Lars Søraas**  
-Capgemini
-*5 November 2025*
+*November 2025*
 
 ---
 
@@ -828,7 +826,7 @@ Lag en reiseplanlegging arbeidsflyt:
 ## 📚 **Fortsett å lære**
 - Utforsk MCP spesifikasjonen i dybden
 - Studer avanserte AI agent mønstre
-- Lær om vektor databaser og RAG
+- Lær om vektordatabaser og RAG
 
 ## 🔧 **Bygg mer**
 - Lag industri-spesifikke verktøy
@@ -855,9 +853,9 @@ Lag en reiseplanlegging arbeidsflyt:
 - [HTTPX for Async HTTP](https://www.python-httpx.org/)
 
 ## 💻 **Kildekode**
-- Workshop repository: `github.com/your-repo/agent-workshop`
-- Eksempel implementasjoner
-- Utvidet verktøy bibliotek
+- Workshop repository: `github.com/xxx/yyy`
+- Eksempeler ....
+- Verktøy...
 
 ---
 
@@ -865,10 +863,6 @@ Lag en reiseplanlegging arbeidsflyt:
 # 🙋‍♂️ Spørsmål & diskusjon
 
 ## Takk for deltakelsen!
-
-**Lars Søraas**  
-📧 lars.soraas@capgemini.com
-🐙 github.com/larssoraas
 
 ---
 
@@ -880,4 +874,4 @@ Lag en reiseplanlegging arbeidsflyt:
 - Start enkelt, iterer raskt
 - Sikkerhet først, alltid
 - Dokumentasjon er din venn
-- Community er her for å hjelpe
+- Hekt deg på communities
