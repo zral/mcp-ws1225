@@ -98,7 +98,6 @@ style: |
 
 ## For utviklere
 - 🔧 **Standardisert verktøy-grensesnitt**
-- 🛡️ **Innebygde sikkerhetsmønstre**
 - 📈 **Skalerbar arkitektur**
 - 🔄 **Gjenbrukbare komponenter**
 
