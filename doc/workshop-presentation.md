@@ -198,7 +198,7 @@ style: |
 # Utviklingsmiljø for workshop
 
 ## 1. Logg inn på din Github konto
-## 2. Lag en *fork* av https://github.com/larssoraas/mcp-ws0511
+## 2. Lag en *fork* av https://github.com/zral/mcp-ws11
 ## 3. Kryss av **Copy the main branch only**
 ## 4. Velg **Code / Codespaces / Create Codespace on...**
 ## 5. Kopier **env.example** til **.env** i Codespace

@@ -13,3 +13,6 @@ Dette er en Model Context Protocol (MCP) server som kombinerer reisedata fra Goo
 - Følg MCP standarder for server implementasjon
 - Bruk Docker for containerisering
 - Implementer proper error handling og logging
+- Løsningen skal ikke under noen omstendigheter kjøres på localhost, kun i docker, docker compose eller kubernetes
+- Dokumenter alle endringer og tillegg i README.md
+- Ingen hardkoding av endpoint URLer i agenten
